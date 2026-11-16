@@ -1,0 +1,85 @@
+<app-page-header [title]="greeting()" subtitle="Here is what is happening at the clinic today.">
+  <button mat-stroked-button (click)="load()" [disabled]="loading()"><mat-icon>refresh</mat-icon> Refresh</button>
+  <a mat-flat-button routerLink="/appointments/new" *appHasRole="['ADMIN', 'RECEPTIONIST']">
+    <mat-icon>add</mat-icon> Book appointment
+  </a>
+</app-page-header>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading statistics" />
+}
+
+@if (errorText()) {
+  <div class="card error" role="alert">
+    <p>{{ errorText() }}</p>
+    <button mat-stroked-button (click)="load()">Try again</button>
+  </div>
+}
+
+@if (stats(); as s) {
+  <section class="stats-grid" aria-label="Key statistics">
+    <app-stat-card label="Total patients" [value]="s.totalPatients" icon="groups" tone="blue" />
+    <app-stat-card label="Total doctors" [value]="s.totalDoctors" icon="stethoscope" tone="teal" />
+    <app-stat-card label="Today's appointments" [value]="s.todaysAppointments" icon="today" tone="violet" />
+    <app-stat-card label="Total appointments" [value]="s.totalAppointments" icon="event_note" tone="amber" />
+    <app-stat-card label="Completed" [value]="s.completedAppointments" icon="task_alt" tone="green" />
+    <app-stat-card label="Cancelled" [value]="s.cancelledAppointments" icon="event_busy" tone="red" />
+  </section>
+
+  <section class="charts">
+    <div class="card">
+      <h2 class="card-title">Appointments – last 7 days</h2>
+      <app-bar-chart [data]="chartData()" title="Appointments in the last 7 days" />
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Status breakdown</h2>
+      <div class="stacked" role="img"
+           [attr.aria-label]="'Scheduled ' + s.scheduledAppointments + ', completed ' + s.completedAppointments + ', cancelled ' + s.cancelledAppointments">
+        @for (part of statusBreakdown(); track part.key) {
+          <div class="segment" [class]="'segment ' + part.key" [style.width.%]="part.percent"></div>
+        }
+      </div>
+      <ul class="legend">
+        @for (part of statusBreakdown(); track part.key) {
+          <li><span class="dot" [class]="'dot ' + part.key"></span>{{ part.label }} <strong>{{ part.value }}</strong></li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="card table-card">
+    <div class="table-head">
+      <h2 class="card-title">Recently booked</h2>
+      <a mat-button routerLink="/appointments">View all</a>
+    </div>
+    @if (s.recentAppointments.length === 0) {
+      <app-empty-state icon="event" title="No appointments yet" />
+    } @else {
+      <div class="table-scroll">
+        <table mat-table [dataSource]="s.recentAppointments">
+          <ng-container matColumnDef="patient">
+            <th mat-header-cell *matHeaderCellDef>Patient</th>
+            <td mat-cell *matCellDef="let a"><span class="cell-primary">{{ a.patientName }}</span></td>
+          </ng-container>
+          <ng-container matColumnDef="doctor">
+            <th mat-header-cell *matHeaderCellDef>Doctor</th>
+            <td mat-cell *matCellDef="let a">
+              {{ a.doctorName }}<div class="cell-secondary">{{ a.doctorSpecialisation }}</div>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="when">
+            <th mat-header-cell *matHeaderCellDef>When</th>
+            <td mat-cell *matCellDef="let a">{{ a.appointmentDate | date: 'EEE d MMM' }}, {{ a.startTime | shortTime }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let a"><app-status-chip [status]="a.status" /></td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="recentColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: recentColumns"></tr>
+        </table>
+      </div>
+    }
+  </section>
+}

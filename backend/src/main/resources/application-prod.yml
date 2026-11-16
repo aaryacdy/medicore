@@ -1,0 +1,17 @@
+# "prod" profile – no defaults at all. DB_URL, DB_USERNAME, DB_PASSWORD and JWT_SECRET
+# must be provided by the environment (for example AWS Secrets Manager / ECS task definition).
+# Demo data is NOT loaded.
+spring:
+  flyway:
+    locations: classpath:db/migration
+
+springdoc:
+  # Swagger UI is useful in a portfolio demo; switch these off for a real production service.
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+
+logging:
+  level:
+    com.medicore: INFO

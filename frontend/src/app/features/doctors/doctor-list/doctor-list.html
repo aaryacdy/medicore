@@ -1,0 +1,78 @@
+<app-page-header title="Doctors" subtitle="Directory of clinicians, specialisations and availability.">
+  <a mat-flat-button routerLink="/doctors/new" *appHasRole="['ADMIN']"><mat-icon>add</mat-icon> Register doctor</a>
+</app-page-header>
+
+<section class="card filters-card">
+  <div class="filters">
+    <mat-form-field class="search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="searchControl" placeholder="Name, email, GMC number" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Specialisation</mat-label>
+      <mat-select [formControl]="specialisationControl">
+        <mat-option value="">All</mat-option>
+        @for (s of specialisations(); track s) { <mat-option [value]="s">{{ s }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Available on</mat-label>
+      <mat-select [formControl]="dayControl">
+        <mat-option value="">Any day</mat-option>
+        @for (day of days; track day) { <mat-option [value]="day">{{ day.charAt(0) + day.slice(1).toLowerCase() }}</mat-option> }
+      </mat-select>
+    </mat-form-field>
+  </div>
+</section>
+
+@if (loading()) { <mat-progress-bar mode="indeterminate" aria-label="Loading doctors" /> }
+
+@if (!loading() && doctors().length === 0) {
+  <div class="card"><app-empty-state icon="person_search" title="No doctors match these filters" /></div>
+} @else {
+  <section class="doctor-grid">
+    @for (doctor of doctors(); track doctor.id) {
+      <article class="card doctor-card">
+        <header>
+          <div class="avatar" aria-hidden="true">{{ doctor.firstName.charAt(0) }}{{ doctor.lastName.charAt(0) }}</div>
+          <div class="who">
+            <h3>{{ doctor.fullName }}</h3>
+            <span class="spec">{{ doctor.specialisation }}</span>
+          </div>
+          @if (canEditAvailability(doctor)) {
+            <button mat-icon-button [matMenuTriggerFor]="menu" [attr.aria-label]="'Actions for ' + doctor.fullName">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="editAvailability(doctor)"><mat-icon>schedule</mat-icon>Edit availability</button>
+              <a mat-menu-item [routerLink]="['/doctors', doctor.id, 'edit']" *appHasRole="['ADMIN']"><mat-icon>edit</mat-icon>Edit profile</a>
+              <button mat-menu-item class="danger" (click)="confirmDelete(doctor)" *appHasRole="['ADMIN']"><mat-icon>delete</mat-icon>Remove</button>
+            </mat-menu>
+          }
+        </header>
+
+        <div class="days" [attr.aria-label]="'Works on ' + doctor.workingDays.join(', ')">
+          @for (day of days; track day) {
+            <span class="day" [class.on]="doctor.workingDays.includes(day)">{{ shortDay(day) }}</span>
+          }
+        </div>
+
+        <ul class="facts">
+          <li><mat-icon>schedule</mat-icon>{{ doctor.availableFrom | shortTime }}–{{ doctor.availableTo | shortTime }} · {{ doctor.consultationMinutes }} min slots</li>
+          <li><mat-icon>badge</mat-icon>GMC {{ doctor.gmcNumber }}</li>
+          <li><mat-icon>mail</mat-icon>{{ doctor.email }}</li>
+          @if (doctor.phone) { <li><mat-icon>call</mat-icon>{{ doctor.phone }}</li> }
+        </ul>
+
+        <footer *appHasRole="['ADMIN', 'RECEPTIONIST']">
+          <a mat-stroked-button routerLink="/appointments/new" [queryParams]="{ doctorId: doctor.id }">
+            <mat-icon>event</mat-icon> Book with {{ doctor.lastName }}
+          </a>
+        </footer>
+      </article>
+    }
+  </section>
+  <mat-paginator class="card" [length]="total()" [pageIndex]="pageIndex()" [pageSize]="pageSize" [hidePageSize]="true"
+                 (page)="onPage($event)" aria-label="Select page of doctors" />
+}

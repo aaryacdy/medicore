@@ -1,0 +1,94 @@
+<app-page-header
+  [title]="isEdit() ? 'Edit patient' : 'Register patient'"
+  subtitle="Only collect what is needed to manage appointments."
+/>
+
+@if (loading()) { <mat-progress-bar mode="indeterminate" aria-label="Loading patient" /> }
+
+<form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="form-grid">
+    <h2 class="form-section-title">Personal details</h2>
+
+    <mat-form-field>
+      <mat-label>First name</mat-label>
+      <input matInput formControlName="firstName" />
+      @if (form.controls.firstName.hasError('required')) { <mat-error>First name is required</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Last name</mat-label>
+      <input matInput formControlName="lastName" />
+      @if (form.controls.lastName.hasError('required')) { <mat-error>Last name is required</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Date of birth</mat-label>
+      <input matInput [matDatepicker]="dobPicker" formControlName="dateOfBirth" [max]="maxDob" placeholder="dd/mm/yyyy" />
+      <mat-datepicker-toggle matIconSuffix [for]="dobPicker" />
+      <mat-datepicker #dobPicker startView="multi-year" />
+      @if (form.controls.dateOfBirth.hasError('required')) { <mat-error>Date of birth is required</mat-error> }
+      @else if (form.controls.dateOfBirth.hasError('pastDate')) { <mat-error>Must be in the past</mat-error> }
+      @else if (form.controls.dateOfBirth.invalid) { <mat-error>Enter a valid date</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Gender</mat-label>
+      <mat-select formControlName="gender">
+        @for (gender of genders; track gender[0]) {
+          <mat-option [value]="gender[0]">{{ gender[1] }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.gender.invalid) { <mat-error>Please choose an option</mat-error> }
+    </mat-form-field>
+
+    <h2 class="form-section-title">Contact</h2>
+
+    <mat-form-field>
+      <mat-label>Phone</mat-label>
+      <input matInput type="tel" formControlName="phone" />
+      @if (form.controls.phone.hasError('required')) { <mat-error>Phone is required</mat-error> }
+      @else if (form.controls.phone.hasError('phoneNumber')) { <mat-error>Enter a valid phone number</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Email (optional)</mat-label>
+      <input matInput type="email" formControlName="email" />
+      @if (form.controls.email.hasError('email')) { <mat-error>Enter a valid email address</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field class="full">
+      <mat-label>Address</mat-label>
+      <input matInput formControlName="addressLine" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Town / city</mat-label>
+      <input matInput formControlName="city" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Postcode</mat-label>
+      <input matInput formControlName="postcode" />
+    </mat-form-field>
+
+    <h2 class="form-section-title">Emergency contact</h2>
+
+    <mat-form-field>
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="emergencyContactName" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Phone</mat-label>
+      <input matInput type="tel" formControlName="emergencyContactPhone" />
+      @if (form.controls.emergencyContactPhone.hasError('phoneNumber')) { <mat-error>Enter a valid phone number</mat-error> }
+    </mat-form-field>
+  </div>
+
+  <div class="form-actions">
+    <a mat-button [routerLink]="isEdit() ? ['/patients', id()] : ['/patients']">Cancel</a>
+    <button mat-flat-button type="submit" [disabled]="saving() || loading()">
+      <mat-icon>save</mat-icon> {{ isEdit() ? 'Save changes' : 'Register patient' }}
+    </button>
+  </div>
+</form>

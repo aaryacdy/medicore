@@ -1,0 +1,51 @@
+.container { height: 100vh; background: var(--mc-bg); }
+
+.sidenav {
+  width: 256px;
+  border-right: 1px solid var(--mc-border);
+  background: var(--mc-surface);
+  display: flex;
+  flex-direction: column;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 16px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+  background: linear-gradient(135deg, #1d5fd1, #0f9d8f); color: #fff;
+}
+.brand-name { font-weight: 750; font-size: 1.15rem; color: var(--mc-text); letter-spacing: -0.01em; }
+.brand-tag { font-size: 0.72rem; color: var(--mc-text-muted); }
+
+mat-nav-list { padding: 4px 10px; }
+mat-nav-list a { border-radius: 10px !important; margin-bottom: 2px; }
+mat-nav-list a.active { background: var(--mc-primary-soft); }
+mat-nav-list a.active mat-icon,
+mat-nav-list a.active span { color: var(--mc-primary-soft-text) !important; font-weight: 600; }
+
+.sidenav-footer {
+  margin-top: auto; padding: 16px 20px; font-size: 0.72rem; color: var(--mc-text-muted);
+  border-top: 1px solid var(--mc-border);
+}
+
+.toolbar {
+  position: sticky; top: 0; z-index: 2; background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px); border-bottom: 1px solid var(--mc-border); height: 64px;
+}
+.spacer { flex: 1; }
+
+.user-button { height: 48px; }
+.avatar {
+  width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center;
+  background: var(--mc-primary-soft); color: var(--mc-primary-soft-text); font-weight: 700;
+  font-size: 0.8rem; margin-right: 10px; vertical-align: middle;
+}
+.user-text { display: inline-flex; flex-direction: column; text-align: left; line-height: 1.15; vertical-align: middle; }
+.user-name { font-weight: 600; font-size: 0.9rem; color: var(--mc-text); }
+.user-role { font-size: 0.72rem; color: var(--mc-text-muted); }
+
+.page { padding: 28px; max-width: 1320px; margin: 0 auto; box-sizing: border-box; }
+
+@media (max-width: 599.98px) {
+  .page { padding: 16px; }
+  .user-text { display: none; }
+}

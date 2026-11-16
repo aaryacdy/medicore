@@ -1,0 +1,100 @@
+{
+  "info": {
+    "name": "MediCore API",
+    "description": "Synthetic demo data only. Run 'Auth / Login' first – it stores the token in the collection variable {{token}}.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/api" },
+    { "key": "token", "value": "" },
+    { "key": "email", "value": "reception@medicore.example" },
+    { "key": "password", "value": "MediCore@2026" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('status 200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token', pm.response.json().accessToken);"
+            ] }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": { "mode": "raw", "raw": "{ \"email\": \"{{email}}\", \"password\": \"{{password}}\" }" }
+          }
+        },
+        { "name": "Me", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+        {
+          "name": "Register patient",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": { "mode": "raw", "raw": "{ \"firstName\": \"Test\", \"lastName\": \"Patient\", \"email\": \"test.patient@example.com\", \"password\": \"Secure123\", \"dateOfBirth\": \"1995-02-03\", \"gender\": \"OTHER\", \"phone\": \"07700 900555\" }" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "item": [
+        { "name": "Search", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/patients?q=bennett&page=0&size=10&sort=lastName,asc", "host": ["{{baseUrl}}"], "path": ["patients"], "query": [{ "key": "q", "value": "bennett" }, { "key": "page", "value": "0" }, { "key": "size", "value": "10" }, { "key": "sort", "value": "lastName,asc" }] } } },
+        { "name": "Get by id", "request": { "method": "GET", "url": "{{baseUrl}}/patients/1" } },
+        { "name": "History", "request": { "method": "GET", "url": "{{baseUrl}}/patients/1/appointments" } },
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/patients",
+            "body": { "mode": "raw", "raw": "{ \"firstName\": \"Jamie\", \"lastName\": \"Rivers\", \"dateOfBirth\": \"1980-07-14\", \"gender\": \"MALE\", \"email\": \"jamie.rivers@example.com\", \"phone\": \"07700 900321\", \"addressLine\": null, \"city\": \"London\", \"postcode\": \"E3 2AA\", \"emergencyContactName\": null, \"emergencyContactPhone\": null }" }
+          }
+        },
+        { "name": "Delete (ADMIN)", "request": { "method": "DELETE", "url": "{{baseUrl}}/patients/12" } }
+      ]
+    },
+    {
+      "name": "Doctors",
+      "item": [
+        { "name": "Directory", "request": { "method": "GET", "url": "{{baseUrl}}/doctors?availableOn=MONDAY" } },
+        { "name": "Specialisations", "request": { "method": "GET", "url": "{{baseUrl}}/doctors/specialisations" } },
+        { "name": "Available slots", "request": { "method": "GET", "url": "{{baseUrl}}/doctors/1/available-slots?date=2026-12-01" } }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "url": "{{baseUrl}}/appointments?status=SCHEDULED" } },
+        {
+          "name": "Book (run twice → 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments",
+            "body": { "mode": "raw", "raw": "{ \"patientId\": 2, \"doctorId\": 1, \"appointmentDate\": \"2026-12-01\", \"startTime\": \"08:00\", \"reason\": \"Check-up\", \"notes\": null }" }
+          }
+        },
+        {
+          "name": "Cancel",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/appointments/1/status",
+            "body": { "mode": "raw", "raw": "{ \"status\": \"CANCELLED\", \"cancellationReason\": \"Patient request\" }" }
+          }
+        }
+      ]
+    },
+    { "name": "Dashboard statistics", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/statistics" } }
+  ]
+}

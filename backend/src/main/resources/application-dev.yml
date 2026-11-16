@@ -1,0 +1,26 @@
+# =====================================================================
+# "dev" profile – local development on your own machine ONLY.
+# The values below are deliberately weak, local-only defaults so that
+# ./gradlew bootRun works straight after `docker compose up -d postgres`.
+# Any of them can still be overridden with environment variables.
+# =====================================================================
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/medicore}
+    username: ${DB_USERNAME:aaryachaudhary}
+    password: ${DB_PASSWORD:aaryacdy}
+#    username: ${DB_USERNAME:medicore}
+#    password: ${DB_PASSWORD:medicore}
+  flyway:
+    # db/demo contains V3__insert_demo_data.sql (synthetic demo users, patients, appointments)
+    locations: classpath:db/migration,classpath:db/demo
+
+medicore:
+  jwt:
+    # LOCAL DEVELOPMENT ONLY – never use this value anywhere else.
+    secret: ${JWT_SECRET:local-dev-only-secret-change-me-0123456789abcdef}
+#    secret: ${JWT_SECRET:local-dev-only-secret-change-me-0123456789abcdef}
+
+logging:
+  level:
+    com.medicore: DEBUG

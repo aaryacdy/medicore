@@ -1,0 +1,73 @@
+@if (loading()) { <mat-progress-bar mode="indeterminate" aria-label="Loading patient" /> }
+
+@if (patient(); as p) {
+  <app-page-header [title]="p.fullName" [subtitle]="p.patientNumber + ' · ' + p.age + ' years · ' + genderLabels[p.gender]">
+    <a mat-stroked-button routerLink="/patients"><mat-icon>arrow_back</mat-icon> Back</a>
+    <a mat-stroked-button [routerLink]="['/patients', p.id, 'edit']" *appHasRole="['ADMIN', 'RECEPTIONIST']">
+      <mat-icon>edit</mat-icon> Edit
+    </a>
+    <a mat-flat-button routerLink="/appointments/new" [queryParams]="{ patientId: p.id }"
+       *appHasRole="['ADMIN', 'RECEPTIONIST']">
+      <mat-icon>event</mat-icon> Book appointment
+    </a>
+    <button mat-button class="danger" (click)="confirmDelete()" *appHasRole="['ADMIN']">
+      <mat-icon>delete</mat-icon> Delete
+    </button>
+  </app-page-header>
+
+  <div class="detail-grid">
+    <section class="card">
+      <h2 class="card-title">Details</h2>
+      <dl>
+        <dt>Date of birth</dt><dd>{{ p.dateOfBirth | date: 'd MMMM yyyy' }}</dd>
+        <dt>Phone</dt><dd>{{ p.phone }}</dd>
+        <dt>Email</dt><dd>{{ p.email ?? '—' }}</dd>
+        <dt>Address</dt>
+        <dd>
+          @if (p.addressLine || p.city || p.postcode) {
+            {{ p.addressLine }}<br />{{ p.city }} {{ p.postcode }}
+          } @else { — }
+        </dd>
+        <dt>Emergency contact</dt>
+        <dd>{{ p.emergencyContactName ?? '—' }} @if (p.emergencyContactPhone) { · {{ p.emergencyContactPhone }} }</dd>
+        <dt>Online account</dt><dd>{{ p.hasLoginAccount ? 'Yes' : 'No' }}</dd>
+        <dt>Registered</dt><dd>{{ p.createdAt | date: 'd MMM yyyy' }}</dd>
+      </dl>
+    </section>
+
+    <section class="card table-card">
+      <h2 class="card-title history-title">Appointment history</h2>
+      @if (history().length === 0) {
+        <app-empty-state icon="event_note" title="No appointments yet" />
+      } @else {
+        <div class="table-scroll">
+          <table mat-table [dataSource]="history()">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let a">
+                {{ a.appointmentDate | date: 'd MMM yyyy' }}
+                <div class="cell-secondary">{{ a.startTime | shortTime }}–{{ a.endTime | shortTime }}</div>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="doctor">
+              <th mat-header-cell *matHeaderCellDef>Doctor</th>
+              <td mat-cell *matCellDef="let a">{{ a.doctorName }}<div class="cell-secondary">{{ a.doctorSpecialisation }}</div></td>
+            </ng-container>
+            <ng-container matColumnDef="reason">
+              <th mat-header-cell *matHeaderCellDef>Reason</th>
+              <td mat-cell *matCellDef="let a">{{ a.reason }}</td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let a"><app-status-chip [status]="a.status" /></td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="historyColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: historyColumns"></tr>
+          </table>
+        </div>
+        <mat-paginator [length]="historyTotal()" [pageIndex]="historyPage()" [pageSize]="5" [hidePageSize]="true"
+                       (page)="onHistoryPage($event)" aria-label="Select page of appointment history" />
+      }
+    </section>
+  </div>
+}

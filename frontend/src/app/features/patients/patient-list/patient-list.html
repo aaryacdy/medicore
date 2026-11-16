@@ -1,0 +1,78 @@
+<app-page-header title="Patients" subtitle="Search, view and manage patient records.">
+  <a mat-flat-button routerLink="/patients/new" *appHasRole="['ADMIN', 'RECEPTIONIST']">
+    <mat-icon>person_add</mat-icon> Register patient
+  </a>
+</app-page-header>
+
+<section class="card table-card">
+  <div class="filters">
+    <mat-form-field class="search">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="searchControl" placeholder="Name, email or phone" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Gender</mat-label>
+      <mat-select [formControl]="genderControl">
+        <mat-option value="">All</mat-option>
+        @for (gender of genders; track gender[0]) {
+          <mat-option [value]="gender[0]">{{ gender[1] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (loading()) { <mat-progress-bar mode="indeterminate" aria-label="Loading patients" /> }
+
+  @if (!loading() && patients().length === 0) {
+    <app-empty-state icon="person_search" title="No patients found" message="Try a different search or filter." />
+  } @else {
+    <div class="table-scroll">
+      <table mat-table [dataSource]="patients()">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Patient</th>
+          <td mat-cell *matCellDef="let p">
+            <div class="cell-primary">{{ p.fullName }}</div>
+            <div class="cell-secondary">{{ p.patientNumber }}</div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="dateOfBirth">
+          <th mat-header-cell *matHeaderCellDef>Date of birth</th>
+          <td mat-cell *matCellDef="let p">{{ p.dateOfBirth | date: 'dd/MM/yyyy' }} <span class="muted">({{ p.age }})</span></td>
+        </ng-container>
+        <ng-container matColumnDef="gender">
+          <th mat-header-cell *matHeaderCellDef>Gender</th>
+          <td mat-cell *matCellDef="let p">{{ genderLabel(p.gender) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="phone">
+          <th mat-header-cell *matHeaderCellDef>Phone</th>
+          <td mat-cell *matCellDef="let p">{{ p.phone }}</td>
+        </ng-container>
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef>Email</th>
+          <td mat-cell *matCellDef="let p">{{ p.email ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+          <td mat-cell *matCellDef="let p">
+            <a mat-icon-button [routerLink]="['/patients', p.id]" [attr.aria-label]="'View ' + p.fullName"
+               (click)="$event.stopPropagation()">
+              <mat-icon>chevron_right</mat-icon>
+            </a>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns" class="clickable" (click)="open(row)"></tr>
+      </table>
+    </div>
+  }
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="[10, 25, 50]"
+    (page)="onPage($event)"
+    aria-label="Select page of patients"
+  />
+</section>

@@ -1,0 +1,100 @@
+<app-page-header [title]="isEdit() ? 'Reschedule appointment' : 'Book appointment'"
+                 subtitle="Choose a patient, a doctor and one of the free slots." />
+
+@if (loading()) { <mat-progress-bar mode="indeterminate" aria-label="Loading appointment" /> }
+
+<form class="card" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div class="form-grid">
+    <h2 class="form-section-title">Who</h2>
+
+    <mat-form-field class="full">
+      <mat-label>Patient</mat-label>
+      <mat-icon matPrefix>person_search</mat-icon>
+      <input matInput formControlName="patientSearch" [matAutocomplete]="patientAuto"
+             placeholder="Type at least 2 letters of a name, email or phone" />
+      @if (selectedPatient()) {
+        <button mat-icon-button matSuffix type="button" (click)="clearPatient()" aria-label="Clear patient">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+      <mat-autocomplete #patientAuto="matAutocomplete" [displayWith]="displayPatient"
+                        (optionSelected)="choosePatient($event.option.value)">
+        @for (patient of patientOptions(); track patient.id) {
+          <mat-option [value]="patient">
+            {{ patient.fullName }} <span class="muted">· {{ patient.patientNumber }} · {{ patient.phone }}</span>
+          </mat-option>
+        }
+      </mat-autocomplete>
+      @if (form.controls.patientId.invalid && form.controls.patientSearch.touched) {
+        <mat-hint class="danger-text">Select a patient from the list</mat-hint>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Doctor</mat-label>
+      <mat-select formControlName="doctorId">
+        @for (doctor of doctors(); track doctor.id) {
+          <mat-option [value]="doctor.id">{{ doctor.fullName }} – {{ doctor.specialisation }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.doctorId.invalid) { <mat-error>Choose a doctor</mat-error> }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Date</mat-label>
+      <input matInput [matDatepicker]="datePicker" formControlName="appointmentDate" [min]="minDate"
+             [matDatepickerFilter]="dateFilter" />
+      <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
+      <mat-datepicker #datePicker />
+      @if (form.controls.appointmentDate.invalid) { <mat-error>Choose a date the doctor works</mat-error> }
+    </mat-form-field>
+
+    <div class="full slots-block">
+      <h2 class="form-section-title">When</h2>
+      @if (selectedDoctor(); as doctor) {
+        <p class="muted">
+          {{ doctor.fullName }} works {{ doctor.availableFrom | shortTime }}–{{ doctor.availableTo | shortTime }},
+          {{ doctor.consultationMinutes }}-minute appointments.
+        </p>
+      }
+      @if (slotsLoading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading free slots" />
+      } @else if (!form.controls.doctorId.value || !form.controls.appointmentDate.value) {
+        <p class="muted">Select a doctor and a date to see free slots.</p>
+      } @else if (slots().length === 0) {
+        <p class="muted">No free slots on this day. Try another date.</p>
+      } @else {
+        <div class="slots" role="listbox" aria-label="Free time slots">
+          @for (slot of slots(); track slot.startTime) {
+            <button type="button" class="slot" role="option" [class.selected]="isSelected(slot)"
+                    [attr.aria-selected]="isSelected(slot)" (click)="selectSlot(slot)">
+              {{ slot.startTime | shortTime }}
+            </button>
+          }
+        </div>
+      }
+      @if (form.controls.startTime.invalid && form.controls.startTime.touched) {
+        <p class="danger-text">Choose a time slot</p>
+      }
+    </div>
+
+    <h2 class="form-section-title">Details</h2>
+    <mat-form-field class="full">
+      <mat-label>Reason for visit</mat-label>
+      <input matInput formControlName="reason" maxlength="500" />
+      @if (form.controls.reason.invalid) { <mat-error>Reason is required</mat-error> }
+    </mat-form-field>
+    <mat-form-field class="full">
+      <mat-label>Notes for the clinic (optional)</mat-label>
+      <textarea matInput rows="3" formControlName="notes" maxlength="2000"></textarea>
+      <mat-hint>Do not enter clinical detail here – this is a demo system.</mat-hint>
+    </mat-form-field>
+  </div>
+
+  <div class="form-actions">
+    <a mat-button routerLink="/appointments">Cancel</a>
+    <button mat-flat-button type="submit" [disabled]="saving() || loading()">
+      <mat-icon>event_available</mat-icon> {{ isEdit() ? 'Save new time' : 'Book appointment' }}
+    </button>
+  </div>
+</form>

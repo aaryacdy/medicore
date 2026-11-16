@@ -1,0 +1,9 @@
+.slots-block { margin-bottom: 12px; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin-top: 8px; }
+.slot {
+  border: 1px solid var(--mc-border); background: var(--mc-surface); color: var(--mc-text);
+  border-radius: 10px; padding: 10px 0; font: inherit; font-weight: 600; cursor: pointer;
+  transition: background 120ms, border-color 120ms;
+}
+.slot:hover { border-color: var(--mc-primary); background: var(--mc-primary-soft); }
+.slot.selected { background: var(--mc-primary); border-color: var(--mc-primary); color: #fff; }
